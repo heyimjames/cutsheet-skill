@@ -69,6 +69,22 @@ devices or signage, and a logo end card don't count.
 Seconds, computed from the shot timings. `firstCutSec` is when the first cut lands (the end of
 shot 1); for a one-shot film it is the film's length. `longestTakeSec` is the longest single shot.
 
+### `productCoverage`, `productCoverageAt6s` and `productPosition` (card: `placement`)
+
+How much of the frame the product fills and where it sits, from a Jev (TypeSafe) box on the middle
+frame of every shot. Jev's image questions are a preview, so these are a second opinion: their
+`fieldConfidence` is `medium` at best, and `low` when boxes were shaky.
+
+| Filter | Means |
+|---|---|
+| `productCoverage` | Time-weighted percent of the frame the product box (the UI or the device, whichever is the main subject) fills, counting 0 while no product is on screen. Range: `{min: 40}`. |
+| `productCoverageAt6s` | The same over the first six seconds. |
+| `productPosition` | Thirds cell of the product box centre for most of its screen time: `top-left` ... `middle-centre` ... `bottom-right`. Nearly every film sits `middle-centre`, so this mostly finds the exceptions. |
+
+Cards also list `reviewFields`: fields where Jev's second opinion disagrees with the label. The label
+stands; treat it as slightly less certain. `get_shot_breakdown` shots carry `placement` with the
+product and face boxes as fractions of the frame, which is enough to plan a crop.
+
 ## Recipes
 
 | Ask | Arguments |
@@ -81,6 +97,9 @@ shot 1); for a one-shot film it is the film's length. `longestTakeSec` is the lo
 | Skit that opens on the problem | `{filters: {openingType: ["problem-scene"]}}` |
 | Fast product reveal in a short vertical | `{filters: {aspectRatio: ["9:16"], durationSec: {max: 30}, firstProductSec: {max: 1}}}` |
 | Lots of kinetic type | `{filters: {onScreenTextDensity: ["heavy"], narration: ["text-only"]}}` |
+| The product fills the frame | `{filters: {productCoverage: {min: 40}}, sort: "productCoverage"}` |
+| Product up front in the first six seconds | `{filters: {productCoverageAt6s: {min: 30}}}` |
+| Product framed off-centre | `{filters: {productPosition: ["middle-left", "middle-right"]}}` |
 
 Free text still works and maps common phrases onto these fields ("3D reveal", "voiceover", "no
 on-screen text", "single take", "to camera", "problem scene"), but hard filters are exact. Use
@@ -92,4 +111,4 @@ on-screen text", "single take", "to camera", "problem scene"), but hard filters 
 `productUiPct`, `founderTalkingPct`, `textCardPct` (percent ranges), `dimensionality`,
 `background`, `uiPresentation`, `category`, `launchType`, `tags`, `voiceover`, `dateFrom`,
 `dateTo`. Sorts: `relevance`, `views`, `likes`, `newest`, `engagementRate`, `overperformance`,
-`hookSec`, `shortest`, `firstCutSec`, `longestTakeSec`.
+`hookSec`, `shortest`, `firstCutSec`, `longestTakeSec`, `productCoverage`.
