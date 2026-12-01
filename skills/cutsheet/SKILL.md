@@ -48,6 +48,9 @@ The opening decides whether anyone watches the rest, so filter on structure befo
   reason to keep watching lands.
 - `firstCutSec` / `longestTakeSec` (ranges, from the shot timings): `firstCutSec: {min: 8}` finds
   long opening takes; sort with `sort: "firstCutSec"`.
+- `productCoverage` / `productCoverageAt6s` (percent ranges) and `productPosition` (thirds cell):
+  how much of the frame the product fills and where it sits, from Jev boxes. A second opinion with
+  lower confidence: use them to rank or narrow, not as the only filter.
 
 ```json
 { "filters": { "openingType": ["3d-reveal"], "firstProductSec": { "max": 2 } }, "limit": 8 }
