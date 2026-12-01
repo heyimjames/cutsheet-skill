@@ -1,0 +1,95 @@
+# Query fields
+
+The structured fields every Cutsheet film carries (record schema v0.3) and how to filter on them
+with `search_launch_videos`. Every card returns the values plus `fieldConfidence` per field:
+`high` means measured from the film's data, `medium` means a vision pass or a value near a
+threshold, `none` means not settled (the field is null and won't match a filter).
+
+## Fields
+
+### `openingType` (card: `opening.type`)
+
+What the first shot is.
+
+| Value | Means |
+|---|---|
+| `product-ui` | The product's interface: a recording, rebuilt UI or a mockup. |
+| `product-hero` | The physical product, filmed with a camera. |
+| `3d-reveal` | A CG or 3D-rendered reveal of the product or a brand object. |
+| `founder-to-camera` | A founder or presenter speaking on camera, to the lens or interview-style. |
+| `b-roll` | Mood footage of places, people or objects that doesn't stage a problem. |
+| `type-card` | A text card. |
+| `logo` | The logo or wordmark. |
+| `problem-scene` | A staged scene of the pain the product solves. |
+| `other` | None of these. |
+
+### `firstProductSec` (card: `opening.firstProductSec`)
+
+Seconds until the product first appears. Range filter: `{max: 2}`.
+
+### `renderStyle` and `renderShare` (card: `renderStyle {primary, styles, shares}`)
+
+How the film is made, per shot, weighted by runtime.
+
+| Value | Means |
+|---|---|
+| `live-action` | Filmed: people, places, real objects, a screen filmed on a real device. AI footage that imitates film counts. |
+| `screen-capture` | Product UI, recorded or rebuilt in motion graphics. |
+| `motion-2d` | Flat type, logos, shapes, illustration. |
+| `3d` | CG renders. |
+| `mixed` | `primary` only: no style has 60% of the runtime. |
+
+`renderStyle: ["3d"]` matches films whose primary style is 3D or that spend at least 10% of the
+runtime in 3D. For an exact share, use `renderShare`: `{"3d": {"min": 50}}`,
+`{"live-action": {"max": 0}}` (no filmed footage at all).
+
+### `narration`
+
+| Value | Means |
+|---|---|
+| `voiceover` | Speech, at least 75% of it over shots where the speaker isn't on screen. |
+| `on-camera` | Dialogue or speaking to camera: at least 60% of speech from people on screen. |
+| `text-only` | No narration; added on-screen text carries the message. |
+| `music-only` | No narration and no added text. |
+| `mixed` | Both kinds of speech. |
+
+### `onScreenTextDensity`
+
+Text added in the edit: titles, supers, callouts, captions, type cards. Text inside product UI, on
+devices or signage, and a logo end card don't count.
+
+| Value | Means |
+|---|---|
+| `none` | No added text. |
+| `light` | Added text on under a third of the runtime, no running captions. |
+| `heavy` | A third or more, or burned-in captions. |
+
+### `firstCutSec` and `longestTakeSec` (card: `takes`)
+
+Seconds, computed from the shot timings. `firstCutSec` is when the first cut lands (the end of
+shot 1); for a one-shot film it is the film's length. `longestTakeSec` is the longest single shot.
+
+## Recipes
+
+| Ask | Arguments |
+|---|---|
+| Opens with a 3D product reveal under two seconds | `{filters: {openingType: ["3d-reveal"], firstProductSec: {max: 2}}}` |
+| Voiceover with zero on-screen text | `{filters: {narration: ["voiceover"], onScreenTextDensity: ["none"]}}` (if empty, widen to `["none", "light"]` and say so) |
+| A single continuous take before the first cut | `{filters: {firstCutSec: {min: 8}}, sort: "firstCutSec"}` |
+| Founder talking head on LinkedIn | `{filters: {openingType: ["founder-to-camera"], narration: ["on-camera"], platform: ["linkedin"]}}` |
+| UI demo with no people and no voice | `{filters: {renderShare: {"live-action": {"max": 0}}, narration: ["text-only", "music-only"]}}` |
+| Skit that opens on the problem | `{filters: {openingType: ["problem-scene"]}}` |
+| Fast product reveal in a short vertical | `{filters: {aspectRatio: ["9:16"], durationSec: {max: 30}, firstProductSec: {max: 1}}}` |
+| Lots of kinetic type | `{filters: {onScreenTextDensity: ["heavy"], narration: ["text-only"]}}` |
+
+Free text still works and maps common phrases onto these fields ("3D reveal", "voiceover", "no
+on-screen text", "single take", "to camera", "problem scene"), but hard filters are exact. Use
+`query` for things the fields don't cover (a company, a look, a word in a shot description).
+
+## Other filters
+
+`platform` (`x`, `linkedin`, `instagram`), `aspectRatio`, `durationSec`, `hookSec`,
+`productUiPct`, `founderTalkingPct`, `textCardPct` (percent ranges), `dimensionality`,
+`background`, `uiPresentation`, `category`, `launchType`, `tags`, `voiceover`, `dateFrom`,
+`dateTo`. Sorts: `relevance`, `views`, `likes`, `newest`, `engagementRate`, `overperformance`,
+`hookSec`, `shortest`, `firstCutSec`, `longestTakeSec`.
