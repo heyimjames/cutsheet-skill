@@ -1,20 +1,9 @@
-# Cutsheet agent skill
+# Moved
 
-Teaches an AI agent to use the [Cutsheet](https://cutsheet.studio) MCP server well: turn a launch video brief into precise queries (opening type, render style, narration, on-screen text, takes), pull shot-level craft, and cite every film by Cut No.
+Cutsheet's agent skills now live at **[OCTOBERWIP/cutsheet-skills](https://github.com/OCTOBERWIP/cutsheet-skills)**.
 
-Cutsheet is a reference library of tech launch films, broken down shot by shot. The video tools make films; Cutsheet shows what worked.
-
-## Install
-
-```sh
-npx skills add heyimjames/cutsheet-skill
+```
+npx skills add OCTOBERWIP/cutsheet-skills
 ```
 
-Then connect the MCP server: https://cutsheet.studio/connect
-
-## What's here
-
-- `skills/cutsheet/SKILL.md`: the workflow (brief, structure, style, craft, cite) and the Free and Pro limits.
-- `skills/cutsheet/references/`: query fields and the tool list.
-
-Made by OCTOBER. Source of truth lives in the private Cutsheet repo; this mirror is updated from it.
+Connect the MCP first at https://cutsheet.studio/connect. This repo is archived.
